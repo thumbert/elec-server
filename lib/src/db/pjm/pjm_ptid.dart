@@ -9,6 +9,7 @@ import 'package:mongo_dart/mongo_dart.dart';
 import 'package:elec_server/src/db/config.dart';
 import 'package:timezone/timezone.dart';
 
+@Deprecated('Switched to Rust/DuckDB.  See new Dart client for updated functionality.')
 class PtidArchive extends NyisoReport {
   PtidArchive({ComponentConfig? config, String? dir}) {
     Map env = Platform.environment;

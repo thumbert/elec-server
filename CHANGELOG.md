@@ -7,6 +7,9 @@
 - Move ISONE Monthly Asset NCPC to DuckDB
 - test
 
+# 2026-12-06
+- Add PJM pnode_table client to DuckDB.  Deprecate the Mongo PtidApi. 
+
 # 2026-11-25
 - Add USGS water data API example
 
