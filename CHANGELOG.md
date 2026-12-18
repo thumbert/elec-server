@@ -7,6 +7,9 @@
 - Move ISONE Monthly Asset NCPC to DuckDB
 - test
 
+# 2026-12-18
+- Start supporting an accessToken on all client calls
+
 # 2026-12-06
 - Add PJM pnode_table client to DuckDB.  Deprecate the Mongo PtidApi. 
 

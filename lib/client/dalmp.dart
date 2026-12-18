@@ -23,13 +23,16 @@ class DaLmp {
   /// Get hourly prices for a ptid between a start and end date.
   /// Return an hourly timeseries.
   Future<TimeSeries<num>> getHourlyLmp(
-      Iso iso, int ptid, LmpComponent component, Date start, Date end) async {
+      Iso iso, int ptid, LmpComponent component, Date start, Date end,
+      {String? accessToken}) async {
     var cmp = component.toString();
     var url =
         '$rootUrl${_isoMap[iso]!}/prices/da/hourly/start/${start.toString()}/end/${end.toString()}'
         '?ptids=${ptid.toString()}&components=$cmp';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) {
       var hour = Hour.beginning(
@@ -40,13 +43,16 @@ class DaLmp {
 
   /// Get daily prices for a ptid/bucket between a start and end date.
   Future<TimeSeries<num>> getDailyLmpBucket(Iso iso, int ptid,
-      LmpComponent component, Bucket bucket, Date start, Date end) async {
+      LmpComponent component, Bucket bucket, Date start, Date end,
+      {String? accessToken}) async {
     var cmp = component.toString();
     var url =
         '$rootUrl${_isoMap[iso]!}/prices/da/daily/start/${start.toString()}/end/${end.toString()}'
         '?ptids=${ptid.toString()}&buckets=${bucket.name}&components=$cmp';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     var ts = TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Date.parse(e['date'], location: iso.preferredTimeZoneLocation),
@@ -56,13 +62,16 @@ class DaLmp {
 
   /// get the daily prices for all nodes
   Future<Map<int, TimeSeries<num>>> getDailyPricesAllNodes(
-      Iso iso, LmpComponent component, Date start, Date end) async {
+      Iso iso, LmpComponent component, Date start, Date end,
+      {String? accessToken}) async {
     var cmp = component.toString();
     var url =
         '$rootUrl${_isoMap[iso]!}/prices/da/daily/start/${start.toString()}/end/${end.toString()}'
         '?components=$cmp';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     var grp = groupBy(data, (e) => (e as Map)['ptid'] as int);
 
@@ -78,13 +87,16 @@ class DaLmp {
 
   /// Get monthly prices for a ptid/bucket between a start and end date.
   Future<TimeSeries<num>> getMonthlyLmpBucket(Iso iso, int ptid,
-      LmpComponent component, Bucket bucket, Month start, Month end) async {
+      LmpComponent component, Bucket bucket, Month start, Month end,
+      {String? accessToken}) async {
     var cmp = component.toString();
     var url =
         '$rootUrl${_isoMap[iso]!}/prices/da/monthly/start/${start.toString()}/end/${end.toString()}'
         '?ptids=${ptid.toString()}&buckets=${bucket.name}&components=$cmp';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     var ts = TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Month.parse(e['month'], location: iso.preferredTimeZoneLocation),

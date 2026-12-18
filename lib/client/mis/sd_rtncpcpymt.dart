@@ -17,11 +17,13 @@ class SdRtNcpcPymnt {
   /// Get details for all generators between a start/end date.
   Future<List<Map<String, dynamic>>> getPaymentsForAllGenerators(
       String accountId, Date start, Date end,
-      {int settlement = 99}) async {
+      {int settlement = 99, String? accessToken}) async {
     var url =
         '$rootUrl${servicePath}accountId/{accountId}/details/start/${start.toString()}/end/${end.toString()}';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var aux = json.decode(response.body);
     var data =
         (json.decode(aux['result']) as List).cast<Map<String, dynamic>>();

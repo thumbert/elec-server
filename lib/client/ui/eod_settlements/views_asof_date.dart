@@ -9,12 +9,15 @@ import 'package:date/date.dart';
 Future<List<({String userId, String viewName})>>
     getUniqueUserIdAndViewNamePairs({
   required String rootUrl,
+  String? accessToken,
   http.Client? client,
 }) async {
   client ??= http.Client();
   final uri = Uri.parse(rootUrl)
       .replace(path: '/ui/eod_settlements/asof_date/users_views');
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
 
   if (response.statusCode != 200) {
     throw Exception(
@@ -43,6 +46,7 @@ Future<List<({String userId, String viewName})>>
 Future<List<Record>> queryRecords({
   required QueryFilter filter,
   required String rootUrl,
+  String? accessToken,
   int? limit,
   http.Client? client,
 }) async {
@@ -55,7 +59,9 @@ Future<List<Record>> queryRecords({
     path: '/ui/eod_settlements/asof_date',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }
@@ -66,6 +72,7 @@ Future<List<Record>> queryRecords({
 Future<http.Response> insertRecords({
   required List<Record> records,
   required String rootUrl,
+  String? accessToken,
   http.Client? client,
 }) async {
   final uniquePairs = records
@@ -83,7 +90,10 @@ Future<http.Response> insertRecords({
   );
   final response = await client.post(
     uri,
-    headers: {'Content-Type': 'application/json'},
+    headers: {
+      'Content-Type': 'application/json',
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    },
     body: jsonEncode({
       'user_id': records.first.userId,
       'view_name': records.first.viewName,

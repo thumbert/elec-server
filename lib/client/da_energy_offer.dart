@@ -39,7 +39,8 @@ Future<List<Map<String, dynamic>>> getEnergyOffers(
     required Market market,
     required Term term,
     required List<int> maskedAssetIds,
-    required String rootUrl}) async {
+    required String rootUrl,
+    String? accessToken}) async {
   final mkt = switch (iso.name) {
     'ISONE' => switch (market) {
         Market.da => 'da',
@@ -60,7 +61,9 @@ Future<List<Map<String, dynamic>>> getEnergyOffers(
     if (maskedAssetIds.isNotEmpty)
       '?masked_asset_ids=${maskedAssetIds.join(',')}'
   ].join();
-  var aux = await http.get(Uri.parse(url));
+  var aux = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   var offers = (json.decode(aux.body) as List).cast<Map<String, dynamic>>();
   return offers;
 }
@@ -92,7 +95,8 @@ Future<List<Map<String, dynamic>>> getStack(
     {required Iso iso,
     required Market market,
     required List<TZDateTime> hourBeginning,
-    required String rootUrl}) async {
+    required String rootUrl,
+    String? accessToken}) async {
   final mkt = switch (iso.name) {
     'ISONE' => switch (market) {
         Market.da => 'da',
@@ -114,7 +118,9 @@ Future<List<Map<String, dynamic>>> getStack(
     '/energy_offers/$mkt',
     '/stack/timestamps/$timestamps',
   ].join();
-  var aux = await http.get(Uri.parse(url));
+  var aux = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   var stack = (json.decode(aux.body) as List).cast<Map<String, dynamic>>();
   return stack;
 }
@@ -198,13 +204,16 @@ class DaEnergyOffers {
   };
 
   /// Get all the energy offers for a given hour.  All assets.
-  Future<List<Map<String, dynamic>>> getDaEnergyOffers(Hour hour) async {
+  Future<List<Map<String, dynamic>>> getDaEnergyOffers(Hour hour,
+      {String? accessToken}) async {
     var date = Date.fromTZDateTime(hour.start);
     var hours = date.hours();
     var hourIndex = hours.indexWhere((e) => e == hour);
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}date/${date.toString()}/hourindex/$hourIndex';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var out = (json.decode(response.body) as List).cast<Map<String, dynamic>>();
 
     return out;
@@ -229,10 +238,13 @@ class DaEnergyOffers {
   /// }
   /// ```
   Future<List<Map<String, dynamic>>> getDaEnergyOffersForAsset(
-      int maskedAssetId, Date start, Date end) async {
+      int maskedAssetId, Date start, Date end,
+      {String? accessToken}) async {
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}assetId/${maskedAssetId.toString()}/start/${start.toString()}/end/${end.toString()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var out = (json.decode(response.body) as List).cast<Map<String, dynamic>>();
     for (var e in out) {
       e['hours'] = json.decode(e['hours']);
@@ -242,40 +254,52 @@ class DaEnergyOffers {
 
   /// Get the generation stack for this hour.
   @Deprecated('Use getStack() from the same library!')
-  Future<List<Map<String, dynamic>>> getGenerationStack(Hour hour) async {
+  Future<List<Map<String, dynamic>>> getGenerationStack(Hour hour,
+      {String? accessToken}) async {
     var date = Date.fromTZDateTime(hour.start);
     var hours = date.hours();
     var hourIndex = hours.indexWhere((e) => e == hour);
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}stack/date/${date.toString()}/hourindex/$hourIndex';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     return (json.decode(response.body) as List).cast<Map<String, dynamic>>();
   }
 
   /// Get the masked asset id and the masked participant id for this date.
-  Future<List<Map<String, dynamic>>> assetsForDay(Date date) async {
+  Future<List<Map<String, dynamic>>> assetsForDay(Date date,
+      {String? accessToken}) async {
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}assets/day/${date.toString()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     return (json.decode(response.body) as List).cast<Map<String, dynamic>>();
   }
 
   /// Get the masked asset ids of a masked participant id between a start and end date.
   Future<List<Map<String, dynamic>>> assetsForParticipantId(
-      int maskedParticipantId, Date start, Date end) async {
+      int maskedParticipantId, Date start, Date end,
+      {String? accessToken}) async {
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}assets/participantId/$maskedParticipantId/start/${start.toString()}/end/${end.toString()}';
 
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     return (json.decode(response.body) as List).cast<Map<String, dynamic>>();
   }
 
   /// Get the daily variable between a start/end date
   Future<List<Map<String, dynamic>>> dailyVariable(
-      String variable, Date start, Date end) async {
+      String variable, Date start, Date end,
+      {String? accessToken}) async {
     var url =
         '$rootUrl${_isoMap[iso]!}${servicePath}daily/variable/${Uri.decodeComponent(variable)}/start/${start.toString()}/end/${end.toString()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     return (json.decode(response.body) as List).cast<Map<String, dynamic>>();
   }
 }

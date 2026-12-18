@@ -15,6 +15,7 @@ import 'package:date/date.dart';
 Future<List<Record>> queryRecords({
   required QueryFilter filter,
   required String rootUrl,
+  String? accessToken,
   int? limit,
   http.Client? client,
 }) async {
@@ -27,7 +28,9 @@ Future<List<Record>> queryRecords({
     path: '/nyiso/zonal_uplift',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }

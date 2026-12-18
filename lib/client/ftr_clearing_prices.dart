@@ -36,9 +36,12 @@ class FtrClearingPrices {
   /// }
   /// ```
   /// The clearing price is in $/MWh
-  Future<List<Map<String, dynamic>>> getClearingPricesForPtid(int ptid) async {
+  Future<List<Map<String, dynamic>>> getClearingPricesForPtid(int ptid,
+      {String? accessToken}) async {
     var url = '$rootUrl${_isoMap[iso]!}/ptid/$ptid';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return data.cast<Map<String, dynamic>>();
   }
@@ -58,9 +61,12 @@ class FtrClearingPrices {
   /// ```
   /// The clearing price is in $/MWh
   Future<List<Map<String, dynamic>>> getClearingPricesForPtids(
-      List<int> ptids) async {
+      List<int> ptids,
+      {String? accessToken}) async {
     var url = '$rootUrl${_isoMap[iso]!}/ptids/${ptids.join(',')}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return data.cast<Map<String, dynamic>>();
   }
@@ -77,9 +83,12 @@ class FtrClearingPrices {
   /// ```
   /// The clearing price is in $/MWh
   Future<List<Map<String, dynamic>>> getClearingPricesForAuction(
-      String auctionName) async {
+      String auctionName,
+      {String? accessToken}) async {
     var url = '$rootUrl${_isoMap[iso]!}/auction/$auctionName';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return data.cast<Map<String, dynamic>>();
   }
@@ -87,9 +96,12 @@ class FtrClearingPrices {
   /// Get the auctions in the database.
   /// If [startDate] is specified, return all auctions that are live on
   /// [startDate] or start after it.
-  Future<List<FtrAuction>> getAuctions({Date? startDate}) async {
+  Future<List<FtrAuction>> getAuctions(
+      {Date? startDate, String? accessToken}) async {
     var url = '$rootUrl${_isoMap[iso]!}/auctions';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     var res = data.map((e) => FtrAuction.parse(e, iso: iso));
     if (startDate == null) {

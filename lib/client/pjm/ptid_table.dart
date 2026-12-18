@@ -12,7 +12,7 @@ import 'package:date/date.dart';
 /// [rootUrl] is the base URL of the API endpoint.
 /// Optional [limit] can be provided to limit the number of records.
 ///
-Future<List<Record>> queryRecords({ required QueryFilter filter,  required String rootUrl,  int? limit,  http.Client? client, }) async {
+Future<List<Record>> queryRecords({ required QueryFilter filter,  required String rootUrl, String? accessToken, int? limit,  http.Client? client, }) async {
   client ??= http.Client();
   final queryParams = filter.toUriParams();
   if (limit != null) {
@@ -22,7 +22,9 @@ Future<List<Record>> queryRecords({ required QueryFilter filter,  required Strin
     path: '/pjm/ptid_table',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }

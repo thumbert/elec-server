@@ -27,12 +27,14 @@ List<Map<String, dynamic>> calculateDailyRangeStats(TimeSeries<num> ts) {
 Future<TimeSeries<num>> getHydroGeneration({
   required Term term,
   required String rootUrl,
+  String? accessToken,
 }) async {
   final records = await queryRecords(
     filter: QueryFilter()
       ..zonedGte = term.start
       ..zonedLt = term.end,
     rootUrl: rootUrl,
+    accessToken: accessToken,
   );
 
   var ts = TimeSeries.fromIterable(
@@ -95,6 +97,7 @@ TimeSeries<num> _cleanHydroData(TimeSeries<num> ts) {
 Future<List<Record>> queryRecords({
   required QueryFilter filter,
   required String rootUrl,
+  String? accessToken,
   int? limit,
   http.Client? client,
 }) async {
@@ -105,7 +108,9 @@ Future<List<Record>> queryRecords({
   }
   final uri = Uri.parse(rootUrl)
       .replace(path: '/hq/fuel_mix', queryParameters: queryParams);
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }

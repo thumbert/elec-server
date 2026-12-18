@@ -43,11 +43,11 @@ class DaCongestion {
   /// }
   /// ```
   Future<List<Map<String, dynamic>>> getHourlyTraces(Date start, Date end,
-      {List<int>? ptids}) async {
+      {List<int>? ptids, String? accessToken}) async {
     if (start.isAfter(end)) {
       throw ArgumentError('Invalid inputs: start is AFTER end');
     }
-    await _populateCache(start, end);
+    await _populateCache(start, end, accessToken: accessToken);
 
     /// The cache should now have all the days you requested.
     /// Loop over all the days in range and then for all ptids.
@@ -79,12 +79,15 @@ class DaCongestion {
   }
 
   /// Populate the cache.  As the data is in run-length compressed, expand it.
-  Future<void> _populateCache(Date start, Date end) async {
+  Future<void> _populateCache(Date start, Date end,
+      {String? accessToken}) async {
     var term = calculateStartEnd(start, end);
     var url = '$rustServer${_isoMap[iso]!}/prices/da/hourly'
         '/start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?components=mcc&format=compact';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var xs = json.decode(response.body) as Map;
     bool flipSign = false;
     if (iso == Iso.newYork) flipSign = true;

@@ -9,10 +9,13 @@ Future<List<DaasOffer>> getDaasOffers(
     {required Date start,
     required Date end,
     required Iso iso,
-    required String rootUrl}) async {
+    required String rootUrl,
+    String? accessToken}) async {
   final url = '$rootUrl/${iso.name.toLowerCase()}/daas_offers'
       '/start/$start/end/$end';
-  final response = await http.get(Uri.parse(url));
+  final response = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode == 200) {
     final data = jsonDecode(response.body);
     return (data as List).map<DaasOffer>((e) => DaasOffer.fromJson(e)).toList();

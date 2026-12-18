@@ -21,9 +21,12 @@ class IesoClient {
   final String rootUrl;
   final String rustServer;
 
-  Future<List<(String type, String name)>> getNodeTable() async {
+  Future<List<(String type, String name)>> getNodeTable(
+      {String? accessToken}) async {
     var url = '$rustServer/ieso/node_table/all';
-    var aux = await http.get(Uri.parse(url));
+    var aux = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(aux.body) as List;
     return data.map<(String, String)>((e) => (e['type'], e['name'])).toList();
   }

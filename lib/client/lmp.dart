@@ -12,13 +12,15 @@ Future<TimeSeries<num>> getHourlyLmpCaiso(
     required String locationName,
     required LmpComponent component,
     required Term term,
-    required String rustServer}) async {
+    required String rustServer,
+    String? accessToken}) async {
   return Caiso().getHourlyLmp(
       market: market,
       locationName: locationName,
       component: component,
       term: term,
-      rustServer: rustServer);
+      rustServer: rustServer,
+      accessToken: accessToken);
 }
 
 Future<TimeSeries<num>> getHourlyLmpIeso(
@@ -26,13 +28,15 @@ Future<TimeSeries<num>> getHourlyLmpIeso(
     required String locationName,
     required LmpComponent component,
     required Term term,
-    required String rustServer}) async {
+    required String rustServer,
+    String? accessToken}) async {
   return Ieso().getHourlyLmp(
       market: market,
       locationName: locationName,
       component: component,
       term: term,
-      rustServer: rustServer);
+      rustServer: rustServer,
+      accessToken: accessToken);
 }
 
 Future<TimeSeries<num>> getHourlyLmpIsone(
@@ -40,13 +44,15 @@ Future<TimeSeries<num>> getHourlyLmpIsone(
     required int ptid,
     required LmpComponent component,
     required Term term,
-    required String rustServer}) async {
+    required String rustServer,
+    String? accessToken}) async {
   return IsoNewEngland().getHourlyLmp(
       market: market,
       ptid: ptid,
       component: component,
       term: term,
-      rustServer: rustServer);
+      rustServer: rustServer,
+      accessToken: accessToken);
 }
 
 Future<TimeSeries<num>> getHourlyLmpNyiso(
@@ -54,13 +60,15 @@ Future<TimeSeries<num>> getHourlyLmpNyiso(
     required int ptid,
     required LmpComponent component,
     required Term term,
-    required String rustServer}) async {
+    required String rustServer,
+    String? accessToken}) async {
   return NewYorkIso().getHourlyLmp(
       market: market,
       ptid: ptid,
       component: component,
       term: term,
-      rustServer: rustServer);
+      rustServer: rustServer,
+      accessToken: accessToken);
 }
 
 extension CaisoLmpPriceExtension on Caiso {
@@ -69,11 +77,14 @@ extension CaisoLmpPriceExtension on Caiso {
       required String locationName,
       required LmpComponent component,
       required Term term,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/caiso/prices/${market.name.toLowerCase()}/hourly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?node_ids=$locationName&components=${component.shortName()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Hour.beginning(
@@ -87,12 +98,15 @@ extension CaisoLmpPriceExtension on Caiso {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/caiso/prices/${market.name.toLowerCase()}/daily/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?node_ids=$locationName&component=${component.shortName()}'
         '&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Date.fromIsoString(e['date'], location: preferredTimeZoneLocation),
@@ -105,12 +119,15 @@ extension CaisoLmpPriceExtension on Caiso {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/caiso/prices/${market.name.toLowerCase()}/monthly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?node_ids=$locationName&component=${component.shortName()}'
         '&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Month.fromIsoString(e['month'], location: preferredTimeZoneLocation),
@@ -124,11 +141,14 @@ extension IesoLmpPriceExtension on Ieso {
       required String locationName,
       required LmpComponent component,
       required Term term,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/ieso/prices/${market.name.toLowerCase()}/hourly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?locations=$locationName&components=${component.shortName()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Hour.beginning(
@@ -142,11 +162,14 @@ extension IesoLmpPriceExtension on Ieso {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/ieso/prices/${market.name.toLowerCase()}/daily/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&component=${component.shortName()}&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Date.fromIsoString(e['date'], location: Ieso.location), e['value'])));
@@ -159,11 +182,14 @@ extension IsoneLmpPriceExtension on IsoNewEngland {
       required int ptid,
       required LmpComponent component,
       required Term term,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/isone/prices/${market.name.toLowerCase()}/hourly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&components=${component.shortName()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Hour.beginning(
@@ -177,11 +203,14 @@ extension IsoneLmpPriceExtension on IsoNewEngland {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/isone/prices/${market.name.toLowerCase()}/daily/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&component=${component.shortName()}&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Date.fromIsoString(e['date'], location: IsoNewEngland.location),
@@ -194,11 +223,14 @@ extension IsoneLmpPriceExtension on IsoNewEngland {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/isone/prices/${market.name.toLowerCase()}/monthly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&component=${component.shortName()}&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Month.fromIsoString(e['month'], location: IsoNewEngland.location),
@@ -212,11 +244,14 @@ extension NyisoLmpPriceExtension on NewYorkIso {
       required int ptid,
       required LmpComponent component,
       required Term term,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/nyiso/prices/${market.name.toLowerCase()}/hourly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&components=${component.shortName()}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Hour.beginning(
@@ -230,11 +265,14 @@ extension NyisoLmpPriceExtension on NewYorkIso {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/nyiso/prices/${market.name.toLowerCase()}/daily/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&component=${component.shortName()}&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Date.fromIsoString(e['date'], location: NewYorkIso.location),
@@ -247,11 +285,14 @@ extension NyisoLmpPriceExtension on NewYorkIso {
       required LmpComponent component,
       required Term term,
       required Bucket bucket,
-      required String rustServer}) async {
+      required String rustServer,
+      String? accessToken}) async {
     final url = '$rustServer/nyiso/prices/${market.name.toLowerCase()}/monthly/'
         'start/${term.startDate.toString()}/end/${term.endDate.toString()}'
         '?ptids=$ptid&component=${component.shortName()}&buckets=${bucket.name}';
-    var response = await http.get(Uri.parse(url));
+    var response = await http.get(Uri.parse(url), headers: {
+      if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+    });
     var data = json.decode(response.body) as List;
     return TimeSeries.fromIterable(data.map((e) => IntervalTuple<num>(
         Month.fromIsoString(e['month'], location: NewYorkIso.location),

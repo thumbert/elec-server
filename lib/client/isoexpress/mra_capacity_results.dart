@@ -5,10 +5,13 @@ import 'package:elec/elec.dart';
 import 'package:timezone/timezone.dart';
 import 'package:http/http.dart' as http;
 
-Future<List<MraCapacityZoneRecord>> getMraClearingPriceZone(Month month, {required String rootUrl}) async {
+Future<List<MraCapacityZoneRecord>> getMraClearingPriceZone(Month month,
+    {required String rootUrl, String? accessToken}) async {
   final url = '$rootUrl/isone/capacity/mra/results/zone'
       '/start/${month.toIso8601String()}/end/${month.toIso8601String()}';
-  final response = await http.get(Uri.parse(url));
+  final response = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception(
         'Failed to load MRA clearing price: ${response.statusCode}');
@@ -30,10 +33,14 @@ Future<List<MraCapacityZoneRecord>> getMraClearingPriceZone(Month month, {requir
   }).toList();
 }
 
-Future<List<MraCapacityInterfaceRecord>> getMraClearingPriceInterface(Month month, {required String rootUrl}) async {
+Future<List<MraCapacityInterfaceRecord>> getMraClearingPriceInterface(
+    Month month,
+    {required String rootUrl, String? accessToken}) async {
   final url = '$rootUrl/isone/capacity/mra/results/interface'
       '/start/${month.toIso8601String()}/end/${month.toIso8601String()}';
-  final response = await http.get(Uri.parse(url));
+  final response = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception(
         'Failed to load MRA interface clearing prices for ${month.toIso8601String()}: ${response.statusCode}');

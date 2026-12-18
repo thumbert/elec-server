@@ -9,13 +9,16 @@ import 'package:date/date.dart';
 Future<List<String>> allFacilities({
   required String state,
   required String rootUrl,
+  String? accessToken,
   http.Client? client,
 }) async {
   client ??= http.Client();
   final uri = Uri.parse(rootUrl).replace(
     path: '/epa/hourly_emissions/state/${state.toLowerCase()}/all_facilities',
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }
@@ -26,6 +29,7 @@ Future<List<String>> allFacilities({
 Future<List<String>> allColumns({
   required String state,
   required String rootUrl,
+  String? accessToken,
   int? limit,
   http.Client? client,
 }) async {
@@ -33,7 +37,9 @@ Future<List<String>> allColumns({
   final uri = Uri.parse(rootUrl).replace(
     path: '/epa/hourly_emissions/state/${state.toLowerCase()}/all_columns',
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }
@@ -48,6 +54,7 @@ Future<List<Map<String, dynamic>>> getData({
   required List<String> columns,
   required bool nonNullGenerationOnly,
   required String rootUrl,
+  String? accessToken,
   http.Client? client,
 }) async {
   client ??= http.Client();
@@ -62,7 +69,9 @@ Future<List<Map<String, dynamic>>> getData({
       '/start/${term.startDate}/end/${term.endDate}',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }
@@ -79,6 +88,7 @@ Future<List<Map<String, dynamic>>> getData({
 Future<List<Record>> queryRecords({
   required QueryFilter filter,
   required String rootUrl,
+  String? accessToken,
   int? limit,
   http.Client? client,
 }) async {
@@ -91,7 +101,9 @@ Future<List<Record>> queryRecords({
     path: '/epa/hourly_emissions',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }

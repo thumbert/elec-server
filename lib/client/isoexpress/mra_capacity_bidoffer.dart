@@ -4,10 +4,13 @@ import 'package:timezone/timezone.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-Future<List<MraCapacityRecord>> getMraBidsOffers(Month month, {required String rootUrl}) async {
+Future<List<MraCapacityRecord>> getMraBidsOffers(Month month,
+    {required String rootUrl, String? accessToken}) async {
   final url = '$rootUrl/isone/capacity/mra/bids_offers'
       '/start/${month.toIso8601String()}/end/${month.toIso8601String()}';
-  final response = await http.get(Uri.parse(url));
+  final response = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception(
         'Failed to load MRA bids/offers for ${response.statusCode}');

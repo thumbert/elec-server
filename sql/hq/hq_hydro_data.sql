@@ -2,6 +2,7 @@ load ggsql;
 
 SELECT * FROM WaterLevel;
 
+
 --- Show which dates are in the table
 SELECT DISTINCT hour_beginning::DATE AS date
 FROM WaterLevel

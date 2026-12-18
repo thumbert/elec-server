@@ -18,10 +18,13 @@ Future<List<Datum>> getEnergyOffers(
     required Date end,
     required Market market,
     required Iso iso,
-    required String rootUrl}) async {
+    required String rootUrl,
+    String? accessToken}) async {
   final url = '$rootUrl/${iso.name.toLowerCase()}/energy_offers'
       '/${market.name.toLowerCase()}/start/$start/end/$end';
-  final response = await http.get(Uri.parse(url));
+  final response = await http.get(Uri.parse(url), headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode == 200) {
     final data = jsonDecode(response.body);
     return (data as List).map<Datum>((e) => Datum.fromJson(e)).toList();

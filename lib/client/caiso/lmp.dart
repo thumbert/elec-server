@@ -19,6 +19,7 @@ Future<List<HourlyRecord>> getHourlyLmpPrices({
   required Market market,
   List<LmpComponent> components = const [LmpComponent.lmp],
   required String rootUrl,
+  String? accessToken,
   http.Client? client,
 }) async {
   if (market != Market.da) {
@@ -36,7 +37,9 @@ Future<List<HourlyRecord>> getHourlyLmpPrices({
         '/caiso/prices/${market.toString().toLowerCase()}/hourly/start/${term.startDate}/end/${term.endDate}',
     queryParameters: queryParams,
   );
-  final response = await client.get(uri);
+  final response = await client.get(uri, headers: {
+    if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+  });
   if (response.statusCode != 200) {
     throw Exception('Failed to load records: ${response.statusCode}');
   }
