@@ -7,6 +7,9 @@
 - Move ISONE Monthly Asset NCPC to DuckDB
 - test
 
+# 2026-12-19
+- Start adding ISONE short term outages 
+
 # 2026-12-18
 - Start supporting an accessToken on all client calls
 
