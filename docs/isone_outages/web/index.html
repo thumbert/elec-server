@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISONE transmission outages</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="duckdb.js"></script>
+    <script defer src="main.dart.js"></script>
+</head>
+
+<body>
+  <section class="hero is-primary">
+    <div class="hero-body">
+      <div class="container">
+        <p class="eyebrow">DuckDB-Wasm example</p>
+        <h1 class="title">ISONE transmission outages</h1>
+        <p class="subtitle">
+          A Dart web app querying a DuckDB file entirely in the browser.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <form id="filters" class="box" aria-label="Outage filters">
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="as-of">As of</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="as-of" disabled></select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="company">Company</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="company" disabled>
+                    <option value="">All companies</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="status">Status</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="status" disabled>
+                    <option value="">All statuses</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="equipment">Equipment</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="equipment" disabled>
+                    <option value="">All equipment</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="voltage">Voltage</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="voltage" disabled>
+                    <option value="">All voltages</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-two-thirds-tablet is-4-desktop">
+            <div class="field">
+              <label class="label" for="station">Station</label>
+              <div class="control">
+                <input id="station" class="input" type="search"
+                       placeholder="Search station or line" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="column is-narrow filter-actions">
+            <button id="apply" class="button is-primary" type="submit" disabled>
+              Apply filters
+            </button>
+            <button id="reset" class="button is-light" type="button" disabled>
+              Reset
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="level is-mobile">
+        <div class="level-left">
+          <p id="result-status" class="has-text-grey" role="status"
+             aria-live="polite">Loading DuckDB-Wasm...</p>
+        </div>
+      </div>
+
+      <div id="error" class="notification is-danger" role="alert" hidden></div>
+
+      <div class="table-container box table-frame">
+        <table class="table is-fullwidth is-striped is-hoverable is-narrow">
+          <thead>
+            <tr>
+              <th>As of</th>
+              <th>Application</th>
+              <th>Company</th>
+              <th>Station</th>
+              <th>Equipment</th>
+              <th>Description</th>
+              <th class="has-text-right">kV</th>
+              <th>Planned start</th>
+              <th>Planned end</th>
+              <th>Actual start</th>
+              <th>Actual end</th>
+              <th>Status</th>
+              <th>Request type</th>
+              <th>Economic</th>
+              <th>Overrun</th>
+            </tr>
+          </thead>
+          <tbody id="outage-rows">
+            <tr>
+              <td colspan="15" class="has-text-centered py-6 has-text-grey">
+                Loading outages...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav id="pagination" class="pagination is-centered mt-5"
+           aria-label="Outage table pagination" hidden>
+        <button id="previous-page" class="pagination-previous button"
+                type="button" disabled>Previous</button>
+        <ul class="pagination-list">
+          <li>
+            <span id="page-label" class="pagination-link" aria-current="page">
+              Page 1
+            </span>
+          </li>
+        </ul>
+        <button id="next-page" class="pagination-next button"
+                type="button" disabled>Next</button>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
