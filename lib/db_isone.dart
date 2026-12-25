@@ -9,7 +9,6 @@ export 'src/db/isoexpress/da_cleared_demand_hourly.dart';
 export 'src/db/isoexpress/da_demand_bid.dart';
 export 'src/db/isoexpress/da_energy_offer.dart';
 export 'src/db/isoexpress/fwdres_auction_results.dart';
-export 'src/db/isoexpress/monthly_asset_ncpc.dart';
 export 'src/db/isoexpress/morning_report.dart';
 export 'src/db/isoexpress/mra_capacity_bidoffer.dart';
 export 'src/db/isoexpress/mra_capacity_results.dart';

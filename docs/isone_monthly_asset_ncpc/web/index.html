@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ISONE monthly asset NCPC credits</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="duckdb.js"></script>
+  <script defer src="main.dart.js"></script>
+</head>
+
+<body>
+  <section class="hero is-primary">
+    <div class="hero-body">
+      <div class="container">
+        <h1 class="title">ISONE NCPC credits by asset</h1>
+        <p class="subtitle">
+          Explore day-ahead and real-time NCPC credits by asset at monthly resolution
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="container">
+      <form id="filters" class="box" aria-label="NCPC filters">
+        <div class="columns is-multiline is-variable is-3">
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="start-month">Start month</label>
+              <div class="control">
+                <input id="start-month" class="input" type="text"
+                       inputmode="numeric" pattern="[0-9]{4}-[0-9]{2}"
+                       placeholder="YYYY-MM" maxlength="7" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="end-month">End month</label>
+              <div class="control">
+                <input id="end-month" class="input" type="text"
+                       inputmode="numeric" pattern="[0-9]{4}-[0-9]{2}"
+                       placeholder="YYYY-MM" maxlength="7" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="zone-ptid">Zone</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="zone-ptid" disabled>
+                    <option value="">All zones</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="asset-name">Asset</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="asset-name" disabled>
+                    <option value="">All assets</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="market">Market</label>
+              <div class="control">
+                <div class="select is-fullwidth">
+                  <select id="market" disabled>
+                    <option value="">DA + RT</option>
+                    <option value="DA">DA</option>
+                    <option value="RT">RT</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="column is-narrow filter-actions">
+            <button id="apply" class="button is-primary" type="submit" disabled>
+              Apply filters
+            </button>
+            <button id="reset" class="button is-light" type="button" disabled>
+              Reset
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="level is-mobile">
+        <div class="level-left">
+          <p id="result-status" class="has-text-grey" role="status"
+             aria-live="polite">Loading DuckDB-Wasm...</p>
+          <button id="copy-csv" class="button is-white is-small copy-button"
+                  type="button" aria-label="Copy table data as CSV"
+                  title="Copy table data as CSV" disabled>
+            📋
+          </button>
+          <span id="copy-status" class="has-text-grey is-size-7"
+                role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div id="error" class="notification is-danger" role="alert" hidden></div>
+
+      <div class="box table-frame">
+        <table class="table is-striped is-hoverable is-narrow">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Zone PTID</th>
+              <th>Asset</th>
+              <th class="has-text-right">NCPC credit</th>
+            </tr>
+          </thead>
+          <tbody id="ncpc-rows">
+            <tr>
+              <td colspan="4" class="has-text-centered py-6 has-text-grey">
+                Loading NCPC credits...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav id="pagination" class="pagination is-centered mt-5"
+           aria-label="NCPC table pagination" hidden>
+        <button id="previous-page" class="pagination-previous button"
+                type="button" disabled>Previous</button>
+        <ul class="pagination-list">
+          <li>
+            <span id="page-label" class="pagination-link" aria-current="page">
+              Page 1
+            </span>
+          </li>
+        </ul>
+        <button id="next-page" class="pagination-next button"
+                type="button" disabled>Next</button>
+      </nav>
+    </div>
+  </main>
+</body>
+</html>

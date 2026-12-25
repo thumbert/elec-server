@@ -13,7 +13,6 @@ import 'package:elec_server/src/db/utilities/retail_suppliers_offers_archive.dar
 import 'package:elec_server/src/utils/convert_xls_to_xlsx.dart';
 import 'package:elec/risk_system.dart';
 import 'package:elec_server/client/weather/noaa_daily_summary.dart';
-import 'package:elec_server/src/db/isoexpress/monthly_asset_ncpc.dart';
 import 'package:elec_server/src/db/isoexpress/regulation_requirement.dart';
 import 'package:elec_server/src/db/isoexpress/wholesale_load_cost_report.dart';
 import 'package:elec_server/src/db/isone/masked_ids.dart';
@@ -281,25 +280,6 @@ void insertMisReports() async {
   await archive.dbConfig.db.close();
 }
 
-Future<void> insertMonthlyAssetNcpc({bool download = false}) async {
-  // var months = [
-  //   Month.utc(2019, 1),
-  // ];
-  var months = Term.parse('Jan19-Jun21', UTC)
-      .interval
-      .splitLeft((dt) => Month.containing(dt));
-  var archive = MonthlyAssetNcpcArchive();
-  await archive.dbConfig.db.open();
-  for (var month in months) {
-    print('Working on $month');
-    if (download) {
-      await archive.downloadMonth(month);
-    }
-    var data = archive.processFile(archive.getFilename(month));
-    await archive.insertData(data);
-  }
-  await archive.dbConfig.db.close();
-}
 
 Future<void> insertNoaaTemperatures({bool download = false}) async {
   var archive = NoaaDailySummaryArchive()

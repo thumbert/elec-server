@@ -125,18 +125,6 @@ Future<void> recreateIsoneHistoricalBtmSolar() async {
   await updateIsoneHistoricalBtmSolarArchive(asOfDate, setUp: true);
 }
 
-Future<void> recreateMonthlyAssetNcpc() async {
-  var archive = getIsoneMonthlyAssetNcpcArchive();
-  await archive.setupDb();
-  var files = Directory(archive.dir).listSync().whereType<File>().toList();
-  files.sort((a, b) => a.path.compareTo(b.path));
-  await archive.dbConfig.db.open();
-  for (var file in files) {
-    var data = archive.processFile(file);
-    await archive.insertData(data);
-  }
-  await archive.dbConfig.db.close();
-}
 
 Future<void> recreateDaLmpHourlyNyiso() async {
   var archive = NyisoDaLmpHourlyArchive();

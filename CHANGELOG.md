@@ -9,6 +9,7 @@
 
 # 2026-12-26
 - Finished docs/isone_outages!  
+- Added docs/isone_monthly_asset_ncpc
 
 # 2026-12-24
 - Have docs/isone_outages working. 

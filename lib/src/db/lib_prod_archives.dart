@@ -161,23 +161,6 @@ IsoneBtmSolarArchive getIsoneHistoricalBtmSolarArchive() {
   return IsoneBtmSolarArchive(dbConfig: dbConfig, dir: dir.path);
 }
 
-MonthlyAssetNcpcArchive getIsoneMonthlyAssetNcpcArchive() {
-  var config = ComponentConfig(
-      host: dotenv.env['MONGO_CONNECTION']!,
-      dbName: 'isoexpress',
-      collectionName: 'monthly_asset_ncpc');
-  final dir = '${Platform.environment['HOME'] ?? ''}/Downloads/Archive'
-      '/IsoExpress/GridReports/MonthlyAssetNcpc';
-  if (!Directory(dir).existsSync()) {
-    Directory(dir).createSync(recursive: true);
-  }
-
-  /// data starts on 4/1/2019
-  return MonthlyAssetNcpcArchive()
-    ..dbConfig = config
-    ..dir = dir
-    ..reportName = 'Monthly NCPC credits by Asset Report';
-}
 
 MraCapacityBidOfferArchive getIsoneMraBidOfferArchive() {
   final dir = '${Platform.environment['HOME'] ?? ''}/Downloads/Archive'

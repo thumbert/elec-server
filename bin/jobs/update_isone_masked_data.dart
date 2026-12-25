@@ -50,13 +50,6 @@ Flags:
   final focusMonth = currentMonth.subtract(4);
   // final focusMonth = Month(2026, 4, location: location);
   print('Focus month: $focusMonth');
-  try {
-    await updateIsoneMonthlyAssetNcpc(months: [focusMonth], download: true);
-  } catch (e) {
-    errors.add('=======================================================');
-    errors.add('Failed to update monthly asset NCPC for $focusMonth');
-    errors.add(e.toString());
-  }
 
   /// DA energy offers
   try {

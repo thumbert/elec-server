@@ -298,19 +298,6 @@ Future<void> updateIsoneDemandBids(
   }
 }
 
-Future<void> updateIsoneMonthlyAssetNcpc(
-    {required List<Month> months, required bool download}) async {
-  assert(months.first.location == IsoNewEngland.location);
-  var archive = prod.getIsoneMonthlyAssetNcpcArchive();
-  await archive.dbConfig.db.open();
-  for (var month in months) {
-    await archive.downloadMonth(month);
-    var data = archive.processFile(archive.getFilename(month));
-    await archive.insertData(data);
-  }
-  await archive.dbConfig.db.close();
-}
-
 Future<void> updateIsoneMorningReport(
     {required List<Month> months, bool download = false}) async {
   var today = Date.today(location: IsoNewEngland.location);

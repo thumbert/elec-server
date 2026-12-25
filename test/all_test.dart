@@ -73,7 +73,7 @@ Future<void> main() async {
   lib_nyiso_report.tests();
   await load_cmp.tests();
   await masked_ids.tests(rootUrl);
-  await monthly_asset_ncpc.tests(rootUrl);
+  await monthly_asset_ncpc.tests();
   await nyiso_binding_constraints.tests(rustServer);
   await nyiso_dalmp.tests(rustServer);
   
