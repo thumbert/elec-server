@@ -19,7 +19,18 @@ ORDER BY station, planned_start, planned_end;
 SELECT *
 FROM outages
 WHERE as_of = (SELECT MAX(as_of) FROM outages)
-AND station = 'EDGAR';
+AND station LIKE '%MEDWAY%';
+
+COPY (
+    SELECT *
+    FROM outages
+    WHERE as_of = '2026-11-01'
+    AND application_number = 26012272
+    AND station LIKE '%MEDWAY%'
+) TO 'output.json';
+
+-- AND station = '	W_MEDWAY - MILLBURY';
+
 
 
 

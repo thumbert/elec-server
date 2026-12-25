@@ -1,13 +1,15 @@
 name: isone_outages
-description: An absolute bare-bones web app.
+description: Search ISONE transmission outages.
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+publish_to: none
 
 environment:
   sdk: ^3.14.0
 
-# Add regular dependencies here.
 dependencies:
+  date: 
+    git: https://github.com/thumbert/date.git
+  timezone: ^0.9.0
   web: ^1.1.1
 
 dev_dependencies:

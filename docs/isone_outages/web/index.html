@@ -17,10 +17,10 @@
   <section class="hero is-primary">
     <div class="hero-body">
       <div class="container">
-        <p class="eyebrow">DuckDB-Wasm example</p>
+        <!-- <p class="eyebrow">DuckDB-Wasm example</p> -->
         <h1 class="title">ISONE transmission outages</h1>
         <p class="subtitle">
-          A Dart web app querying a DuckDB file entirely in the browser.
+          Explore historical transmission outages
         </p>
       </div>
     </div>
@@ -34,9 +34,7 @@
             <div class="field">
               <label class="label" for="as-of">As of</label>
               <div class="control">
-                <div class="select is-fullwidth">
-                  <select id="as-of" disabled></select>
-                </div>
+                <input id="as-of" class="input" type="date" disabled>
               </div>
             </div>
           </div>
@@ -97,6 +95,26 @@
               </div>
             </div>
           </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="planned-start">
+                Planned start (Eastern)
+              </label>
+              <div class="control">
+                <input id="planned-start" class="input" type="date" disabled>
+              </div>
+            </div>
+          </div>
+          <div class="column is-one-third-tablet is-2-desktop">
+            <div class="field">
+              <label class="label" for="actual-start">
+                Actual start (Eastern)
+              </label>
+              <div class="control">
+                <input id="actual-start" class="input" type="date" disabled>
+              </div>
+            </div>
+          </div>
           <div class="column is-narrow filter-actions">
             <button id="apply" class="button is-primary" type="submit" disabled>
               Apply filters
@@ -112,23 +130,42 @@
         <div class="level-left">
           <p id="result-status" class="has-text-grey" role="status"
              aria-live="polite">Loading DuckDB-Wasm...</p>
+          <button id="copy-csv" class="button is-white is-small copy-button"
+                  type="button" aria-label="Copy table data as CSV"
+                  title="Copy table data as CSV" disabled>
+            📋
+          </button>
+          <span id="copy-status" class="has-text-grey is-size-7"
+                role="status" aria-live="polite"></span>
         </div>
       </div>
 
       <div id="error" class="notification is-danger" role="alert" hidden></div>
 
-      <div class="table-container box table-frame">
-        <table class="table is-fullwidth is-striped is-hoverable is-narrow">
+      <div class="box table-frame">
+        <table class="table is-striped is-hoverable is-narrow">
           <thead>
             <tr>
-              <th>As of</th>
+              <th id="as-of-header" aria-sort="descending">
+                <button id="as-of-sort"
+                        class="button is-white is-small sort-button"
+                        type="button" disabled>
+                  As of ↓
+                </button>
+              </th>
               <th>Application</th>
               <th>Company</th>
               <th>Station</th>
               <th>Equipment</th>
               <th>Description</th>
               <th class="has-text-right">kV</th>
-              <th>Planned start</th>
+              <th id="planned-start-header" aria-sort="ascending">
+                <button id="planned-start-sort"
+                        class="button is-white is-small sort-button"
+                        type="button" disabled>
+                  Planned start ↑
+                </button>
+              </th>
               <th>Planned end</th>
               <th>Actual start</th>
               <th>Actual end</th>

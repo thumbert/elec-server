@@ -7,6 +7,12 @@
 - Move ISONE Monthly Asset NCPC to DuckDB
 - test
 
+# 2026-12-26
+- Finished docs/isone_outages!  
+
+# 2026-12-24
+- Have docs/isone_outages working. 
+
 # 2026-12-19
 - Start adding ISONE short term outages 
 

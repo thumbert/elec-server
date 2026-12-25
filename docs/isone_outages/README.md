@@ -1,3 +1,5 @@
+
+
 A Dart web example that loads a DuckDB database in the browser with
 [DuckDB-Wasm](https://duckdb.org/docs/stable/clients/wasm/overview.html).
 
@@ -17,19 +19,19 @@ activate and use [`package:webdev`](https://dart.dev/tools/webdev):
 
 ```
 dart pub global activate webdev
-webdev serve
 ```
 
-Then open the URL printed by `webdev`. A regular static file server can serve
-the production build, but it must preserve the `web/data` directory and allow
-the DuckDB-Wasm worker and database request.
+When you are done editing, to publish the report, do:
 
-To build a production version ready for deployment,
-use the `webdev build` command:
-
-```
-webdev build
+```bash
+rm -r "/home/adrian/Software/Apps/public/docs/projects/basket_option"
+cp -r "/home/adrian/Documents/repos/git/thumbert/rascal/html/docs/projects/basket_option/web" /home/adrian/Software/Apps/public/docs/projects/basket_option
 ```
 
-To learn how to interop with web APIs and other JS libraries,
-check out https://dart.dev/interop/js-interop.
+If you don't have `webdev` installed, do `dart install webdev` first. 
+
+```bash
+cd docs/basket_option
+webdev serve web:9321
+```
+

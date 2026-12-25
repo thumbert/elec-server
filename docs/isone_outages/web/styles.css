@@ -4,8 +4,18 @@ html, body {
   background: #f6f7f9;
 }
 
+html,
+body {
+  overflow-x: auto;
+}
+
 .hero.is-primary {
   background: linear-gradient(135deg, #153e75 0%, #146c72 100%);
+}
+
+.hero.is-primary .title,
+.hero.is-primary .subtitle {
+  color: #f2dfa0;
 }
 
 .eyebrow {
@@ -24,17 +34,35 @@ html, body {
   padding-top: calc(0.75rem + 1.5rem);
 }
 
+.copy-button {
+  margin-left: 0.5rem;
+  padding: 0 0.5rem;
+}
+
+#copy-status {
+  margin-left: 0.35rem;
+}
+
 .table-frame {
-  overflow-x: auto;
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
   padding: 0;
 }
 
 .table-frame table {
-  min-width: 105rem;
+  width: max-content;
+  min-width: 100%;
 }
 
 .table-frame th {
   white-space: nowrap;
+}
+
+.table-frame .sort-button {
+  height: auto;
+  padding: 0;
+  font: inherit;
 }
 
 .table-frame td {
