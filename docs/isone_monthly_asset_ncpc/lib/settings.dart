@@ -2,6 +2,7 @@ int startMonth = 202301;
 int endMonth = 203012;
 
 String? zonePtid;
+String? assetType;
 String? assetName;
 
 /// Either DA or RT

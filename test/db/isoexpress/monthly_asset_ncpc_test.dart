@@ -33,8 +33,11 @@ CREATE TABLE IF NOT EXISTS ncpc_credits (
         'DEMAND RESPONSE RESOURCE',
         'ASSET RELATED DEMAND'
     ) NOT NULL,
-    da_ncpc_credit DECIMAL(9, 2) NOT NULL,
-    rt_ncpc_credit DECIMAL(9, 2) NOT NULL
+    market ENUM(
+        'DA',
+        'RT'
+    ) NOT NULL,
+    ncpc_credit DECIMAL(9, 2) NOT NULL,
 );
 ''';
   final generator = CodeGenerator(
@@ -52,12 +55,12 @@ Future<void> main() async {
   initializeTimeZones();
   DbProd();
   dotenv.load('.env/prod.env');
-  await tests();
+  // await tests();
 
   Logger.root.level = Level.WARNING;
   Logger.root.onRecord.listen((record) {
     print('${record.level.name}: ${record.time}: ${record.message}');
   });
 
-  // generateCode();
+  generateCode();
 }

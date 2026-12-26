@@ -64,6 +64,8 @@ void main() async {
       web.document.querySelector('#zone-ptid') as web.HTMLSelectElement;
   final assetNameControl =
       web.document.querySelector('#asset-name') as web.HTMLSelectElement;
+  final assetTypeControl =
+      web.document.querySelector('#asset-type') as web.HTMLSelectElement;
   final marketControl =
       web.document.querySelector('#market') as web.HTMLSelectElement;
   final apply = web.document.querySelector('#apply') as web.HTMLButtonElement;
@@ -95,6 +97,30 @@ void main() async {
       option.textContent = value;
       select.append(option);
     }
+  }
+
+  Future<void> loadAssetNames() async {
+    final selectedType = assetTypeControl.value;
+    final selectedAsset = assetNameControl.value;
+    final typeFilter = selectedType.isEmpty
+        ? ''
+        : 'WHERE asset_type = ${sqlString(selectedType)}';
+    final data = await query(
+      'SELECT DISTINCT asset_name AS value FROM ncpc_credits '
+      '$typeFilter ORDER BY asset_name',
+    );
+    final values = data
+        .map((row) => row['value']?.toString())
+        .whereType<String>()
+        .toList();
+
+    while (assetNameControl.options.length > 1) {
+      assetNameControl.remove(assetNameControl.options.length - 1);
+    }
+    addOptions(assetNameControl, values);
+    assetNameControl.value = values.contains(selectedAsset)
+        ? selectedAsset
+        : '';
   }
 
   void showError(Object exception) {
@@ -161,7 +187,6 @@ void main() async {
 
   String aggregateQuery({
     required String where,
-    required String creditExpression,
     required bool aggregateZone,
     required bool aggregateAsset,
   }) {
@@ -180,7 +205,7 @@ void main() async {
       selections.add('asset_name');
       groupBy.add('asset_name');
     }
-    selections.add('SUM($creditExpression)::DOUBLE AS ncpc_credit');
+    selections.add('SUM(ncpc_credit)::DOUBLE AS ncpc_credit');
 
     return '''
 SELECT ${selections.join(',\n  ')}
@@ -203,6 +228,7 @@ GROUP BY ${groupBy.join(', ')}
     if (selectedEndMonth != null) endMonth = selectedEndMonth;
     zonePtid = zonePtidControl.value.isEmpty ? null : zonePtidControl.value;
     assetName = assetNameControl.value.isEmpty ? null : assetNameControl.value;
+    assetType = assetTypeControl.value.isEmpty ? null : assetTypeControl.value;
     market = marketControl.value.isEmpty ? null : marketControl.value;
 
     final filters = <String>[];
@@ -214,15 +240,15 @@ GROUP BY ${groupBy.join(', ')}
     if (assetName != null) {
       filters.add('asset_name = ${sqlString(assetName!)}');
     }
+    if (assetType != null) {
+      filters.add('asset_type = ${sqlString(assetType!)}');
+    }
+    if (market != null) {
+      filters.add("market = ${sqlString(market!)}");
+    }
     final where = filters.isEmpty ? 'TRUE' : filters.join(' AND ');
-    final creditExpression = switch (market) {
-      'DA' => 'da_ncpc_credit',
-      'RT' => 'rt_ncpc_credit',
-      _ => 'da_ncpc_credit + rt_ncpc_credit',
-    };
     final groupedQuery = aggregateQuery(
       where: where,
-      creditExpression: creditExpression,
       aggregateZone: zonePtid == null,
       aggregateAsset: assetName == null,
     );
@@ -265,6 +291,7 @@ OFFSET ${page * pageSize}
       endMonthControl,
       zonePtidControl,
       assetNameControl,
+      assetTypeControl,
       marketControl,
       apply,
       reset,
@@ -287,14 +314,21 @@ OFFSET ${page * pageSize}
   );
   reset.addEventListener(
     'click',
-    ((web.Event event) {
+    ((web.Event event) async {
       fromMonthControl.value = monthValue(defaultFromMonth);
       endMonthControl.value = monthValue(defaultEndMonth);
       zonePtidControl.selectedIndex = 0;
-      assetNameControl.selectedIndex = 0;
+      assetTypeControl.selectedIndex = 0;
+      await loadAssetNames();
       marketControl.selectedIndex = 0;
       page = 0;
       loadRows();
+    }).toJS,
+  );
+  assetTypeControl.addEventListener(
+    'change',
+    ((web.Event event) async {
+      await loadAssetNames();
     }).toJS,
   );
   previousPage.addEventListener(
@@ -333,8 +367,8 @@ OFFSET ${page * pageSize}
         'FROM ncpc_credits ORDER BY zone_ptid',
       ),
       query(
-        'SELECT DISTINCT asset_name AS value '
-        'FROM ncpc_credits ORDER BY asset_name',
+        'SELECT DISTINCT asset_type AS value '
+        'FROM ncpc_credits ORDER BY asset_type',
       ),
     ]);
     final values = options
@@ -344,7 +378,8 @@ OFFSET ${page * pageSize}
         )
         .toList();
     addOptions(zonePtidControl, values[0]);
-    addOptions(assetNameControl, values[1]);
+    addOptions(assetTypeControl, values[1]);
+    await loadAssetNames();
     fromMonthControl.value = monthValue(defaultFromMonth);
     endMonthControl.value = monthValue(defaultEndMonth);
     setControlsEnabled(true);
