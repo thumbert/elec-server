@@ -42,6 +42,7 @@ import 'package:elec_server/api/isoexpress/api_isone_demandbids.dart';
 import 'package:elec_server/api/api_isone_ptids.dart';
 import 'package:elec_server/api/isoexpress/api_system_demand.dart';
 import 'package:elec_server/api/isoexpress/api_isone_zonal_demand.dart';
+import 'package:elec_server/src/utils/bad_request_middleware.dart';
 import 'package:elec_server/src/utils/cors_middleware.dart';
 
 Future<Router> buildRouter() async {
@@ -165,7 +166,10 @@ void main() async {
   app.get('/', (Request request) {
     return Response.ok('Hello!  This is a Dart server.');
   });
-  final handler = Pipeline().addMiddleware(cors()).addHandler(app.call);
+  final handler = Pipeline()
+      .addMiddleware(cors())
+      .addMiddleware(badRequest())
+      .addHandler(app.call);
   await io.serve(handler, host, port);
   // await io.serve(handler, InternetAddress.anyIPv4, port);
   print('Shelf server started on port $port');

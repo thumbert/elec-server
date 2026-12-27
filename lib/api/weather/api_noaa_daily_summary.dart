@@ -35,20 +35,17 @@ class ApiNoaaDailySummary {
   /// Celsius.
   Future<List<Map<String, dynamic>>> apiGetStationId(
       String stationId, String startDate, String endDate) async {
-    var yearStart = int.parse(startDate.substring(0, 4));
-    var yearEnd = int.parse(endDate.substring(0, 4));
+    var startDateD = Date.parse(startDate, location: UTC);
+    var endDateD = Date.parse(endDate, location: UTC);
     var query = where
       ..eq('stationId', stationId)
-      ..gte('year', yearStart)
-      ..lte('year', yearEnd)
+      ..gte('year', startDateD.year)
+      ..lte('year', endDateD.year)
       ..excludeFields(['_id', 'stationId']);
     var xs = await coll.find(query).toList();
     var aux = {for (var x in xs) x['year'] as int: x}; // for faster access
 
     var out = <Map<String, dynamic>>[];
-    var startDateD = Date.parse(startDate, location: UTC);
-    var endDateD = Date.parse(endDate, location: UTC);
-
     var term = Term(startDateD, endDateD);
     var days = term.days();
     var currentYear = startDateD.year;
