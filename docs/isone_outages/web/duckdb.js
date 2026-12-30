@@ -18,24 +18,26 @@ const ready = (async () => {
   try {
     await database.instantiate(bundle.mainModule, bundle.pthreadWorker);
 
-    const response = await fetch('data/outages.duckdb');
+    const response = await fetch('data/outages.parquet');
     if (!response.ok) {
-      throw new Error(`Unable to load outages.duckdb (${response.status})`);
+      throw new Error(`Unable to load outages.parquet (${response.status})`);
     }
-    const fileName = 'outages.duckdb';
+    const fileName = 'outages.parquet';
     await database.registerFileBuffer(
       fileName,
       new Uint8Array(await response.arrayBuffer()),
     );
     await database.open({
-      path: fileName,
-      accessMode: duckdb.DuckDBAccessMode.READ_ONLY,
       query: {
         castBigIntToDouble: false,
         castTimestampToDate: true,
       },
     });
-    return database.connect();
+    const connection = await database.connect();
+    await connection.query(
+      `CREATE TABLE outages_st AS SELECT * FROM read_parquet('${fileName}')`,
+    );
+    return connection;
   } finally {
     URL.revokeObjectURL(workerUrl);
   }

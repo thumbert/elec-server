@@ -1,5 +1,12 @@
+SELECT min(hour_beginning), max(hour_beginning)
+FROM gen_by_fuel;
+
+
+
 SELECT * FROM gen_by_fuel
-WHERE fuel_type = 'NUCLEAR';
+WHERE fuel_type = 'CONTROL ACTIONS';
+
+
 
 
 --- Pivot the monthly usage by fuel type
@@ -61,14 +68,15 @@ CREATE TEMPORARY TABLE tmp
 AS
     SELECT 
         hour_beginning, fuel_type, output_quality, mw
-    FROM read_csv('/home/adrian/Downloads/Archive/Ieso/GenerationOutputByFuel/year/PUB_GenOutputbyFuelHourly_2015.csv.gz', 
+    FROM read_csv('/home/adrian/Downloads/Archive/Ieso/GenerationOutputByFuel/year/PUB_GenOutputbyFuelHourly_2026.csv.gz',
     columns = {
-        'hour_beginning': "TIMESTAMP NOT NULL",
-        'fuel_type': "VARCHAR NOT NULL",
-        'output_quality': "INT1 NOT NULL",
-        'mw': "UINT16"
+        'hour_beginning': 'TIMESTAMP NOT NULL',
+        'fuel_type': 'ENUM(''NUCLEAR'', ''GAS'', ''HYDRO'', ''WIND'', ''SOLAR'', ''BIOFUEL'', ''OTHER'', ''CONTROL ACTIONS'') NOT NULL',
+        'output_quality': 'INT1 NOT NULL',
+        'mw': 'UINT16'
         }
     )
+    WHERE fuel_type != 'CONTROL ACTIONS'
 ;
 
 SELECT * FROM tmp WHERE fuel_type = 'NUCLEAR';
